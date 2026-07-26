@@ -1,0 +1,31 @@
+# etcd-controlplane pod is running in kube-system environment, take backup and store it in /opt/cluster_backup.db file.
+
+# ETCD backup is stored at the path /opt/cluster_backup.db  on the controlplane  node. for --data-dir use /root/default.etcd , restore it on the controlplane  node itself and , and also store restore console output store it in restore.txt
+
+# ssh controlplane
+--bash : |
+
+  cat /etc/kubernetes/manifests/etcd.yaml
+
+  ETCDCTL_API=3 ectdctl snapshot save /opt/cluster_backup.db \
+  --endpoints=https://127.0.0.1:2379  \
+  --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/server.crt \
+  --key=/etc/kubernetes/pki/etcd/server.key
+
+  # verify the backup file is created
+  ls -lh /opt/cluster_backup.db
+
+  #to restore the backup first check the etcdversion in case the version i sabove or 3.6 then use etcdutl
+
+  etcdutl snapshot restore /opt/cluster_backup.db \
+  --data-dir=/root/default.etcd > restore.txt 2>&1
+
+  #Verify the restore is successful by checking the restore.txt file for any errors
+  ls /root/default.etcd
+  cat restore.txt
+  vi /etc/kubernetes/manifests/etcd.yaml
+
+  # Change the data-dir in the etcd.yaml file to point to the restored data directory (/root/default.etcd) and save the changes.
+
+
