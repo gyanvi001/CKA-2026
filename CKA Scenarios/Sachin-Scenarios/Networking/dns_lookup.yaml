@@ -1,0 +1,36 @@
+
+# Create an nginx pod named nginx-pod-cka using the nginx image, and expose it internally with a service named nginx-service-cka . Verify your ability to perform DNS lookups(use name: test-nslookup ) for the service name from within the cluster using the busybox:1.28 image. 
+# Record the results in nginx-service.txt .
+- bash : |
+    # 1. Create the nginx Pod
+    kubectl run nginx-pod-cka --image=nginx
+
+    # 2. Expose it with a ClusterIP Service
+    kubectl expose pod nginx-pod-cka \
+      --name=nginx-service-cka \
+      --port=80 \
+      --target-port=80
+
+    # 3. Verify the Pod and Service
+    kubectl get pods
+    kubectl get svc
+
+    # Wait until the pod is Running.
+
+    # 4. Perform DNS Lookup using a BusyBox Pod
+    kubectl run test-nslookup \
+      --image=busybox:1.28 \
+      --restart=Never \
+      --rm -it \
+      -- nslookup nginx-service-cka | tee nginx-service.txt
+
+    # If the exam environment does not allow --rm -it, use:
+
+    kubectl run test-nslookup \
+      --image=busybox:1.28 \
+      --restart=Never \
+      --command -- sh -c "nslookup nginx-service-cka > /nginx-service.txt && sleep 3600"
+
+    # Then copy the file:
+
+    kubectl cp test-nslookup:/nginx-service.txt ./nginx-service.txt
