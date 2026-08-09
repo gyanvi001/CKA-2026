@@ -1,0 +1,15 @@
+# To create the backup.txt file with the etcd backup output:
+
+# 1. SSH to the controlplane node:
+- bash: | 
+      ssh controlplane
+      # 2. Fix the kubelet service if it's not running (check with systemctl status kubelet)
+
+      # 3. Take the etcd backup and save the output to backup.txt:
+      
+      etcdctl snapshot save /opt/cluster_backup.db > backup.txt 2>&1
+      
+      #  The 2>&1 redirects both stdout and stderr to the file, which ensures the backup console output (including the "Snapshot saved at" message and the JSON log message) is captured in backup.txt.
+
+      #  Verify the file contains the expected output:
+       cat backup.txt
