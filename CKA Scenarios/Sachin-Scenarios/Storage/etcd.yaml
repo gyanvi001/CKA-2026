@@ -43,4 +43,37 @@
       systemctl restart kubelet
 
       # 5. Verify that the kubelet service is now running:
-      systemctl status kubelet    
+      systemctl status kubelet   
+
+---
+# when you run kubectl get nodes OR kubectl get pod -A threw :- The connection to the server 172.30.1.2:6443 was refused - did you specify the right host or port?
+
+# need to wait for few seconds to make above command work again but above error will come again after few second
+# and also kube-controller-manager-controlplane pod continuously restarting Fix above issue
+# Expectation: kube-apiserver-controlplane pods running in kube-system namespace 
+
+# The issue is in /etc/kubernetes/manifests/kube-apiserver.yaml. The livenessProbe, readinessProbe, and startupProbe sections have their port field set to probe-port instead of 6443.
+
+# Edit the file and change all three probes to use port: 6443:
+
+livenessProbe:
+  httpGet:
+    path: /livez
+    port: 6443
+    scheme: HTTPS
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: 6443
+    scheme: HTTPS
+startupProbe:
+  httpGet:
+    path: /livez
+    port: 6443
+    scheme: HTTPS
+
+
+After saving the file, the kubelet will automatically restart the kube-apiserver pod with the corrected configuration. Wait a few seconds for the pods to come up, then verify with:
+
+  kubectl get pods -n kube-system -l component=kube-apiserver
+  kubectl get pods -n kube-system -l component=kube-controller-manager
